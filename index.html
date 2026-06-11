@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Headache Log">
+<meta name="theme-color" content="#0e0c0a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Headache Log</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&display=swap');
+:root{
+  --ink:#0e0c0a; --mid:#4a4540; --muted:#7a7268; --rule:#c8bfb0; --rule-light:#e4ddd4;
+  --cream:#f8f5f0; --gold:#8a6a20; --gold-bright:#b08a30;
+  --red:#7a1818; --red-light:#fdf3f3; --green:#1a5028; --green-light:#f0f8f2;
+  --blue:#1a2e50; --blue-light:#eef3f8; --amber:#7a5010; --amber-light:#fdf8ee;
+  --bg:#faf8f4; --card:#ffffff; --text:#0e0c0a; --nav-h:62px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14110e; --card:#1f1a15; --text:#f0ece0; --ink:#f0ece0; --mid:#c9c0b2; --muted:#968d80;
+    --rule:#4a4540; --rule-light:#332e28; --cream:#272219; --gold:#d4ad52; --gold-bright:#d4ad52;
+    --red:#e08585; --red-light:#33201d; --green:#8fc9a0; --green-light:#1c2b20;
+    --blue:#9ab4dd; --blue-light:#1c2433; --amber:#d9b06a; --amber-light:#302817;
+  }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html{touch-action:manipulation;}
+body{
+  font-family:'Source Serif 4',Georgia,serif; font-size:16px; line-height:1.5;
+  color:var(--text); background:var(--bg); margin:0;
+  padding:0 0 calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);
+  overscroll-behavior-y:contain; -webkit-font-smoothing:antialiased;
+}
+/* ---------- header ---------- */
+.app-header{
+  background:var(--bg); padding:calc(10px + env(safe-area-inset-top)) 16px 8px;
+  border-bottom:3px double var(--ink); position:sticky; top:0; z-index:40;
+}
+.eyebrow{font-size:10px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); margin-bottom:1px;}
+.app-title{font-family:'Playfair Display',Georgia,serif; font-size:21px; font-weight:700; line-height:1.15;}
+.app-title em{font-style:italic; color:var(--gold);}
+.hdr-flex{display:flex; justify-content:space-between; align-items:flex-end;}
+.hdr-date{font-size:12px; color:var(--muted); font-style:italic; text-align:right; line-height:1.3;}
+/* ---------- layout ---------- */
+.tab-page{display:none; padding:14px 16px 24px; max-width:560px; margin:0 auto;}
+.tab-page.active{display:block;}
+.sec-eyebrow{font-size:10px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); margin:18px 0 2px;}
+h2.sec{font-family:'Playfair Display',Georgia,serif; font-size:18px; font-weight:700; border-bottom:1.5px solid var(--ink); padding-bottom:4px; margin:2px 0 12px;}
+.card{background:var(--card); border:.75px solid var(--rule-light); border-radius:8px; padding:14px; margin-bottom:12px;}
+label.fld{display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--mid); margin:12px 0 4px;}
+label.fld:first-child{margin-top:0;}
+input[type=date],input[type=time],input[type=number],input[type=text],textarea,select{
+  width:100%; font-family:inherit; font-size:16px; color:var(--text);
+  background:var(--bg); border:1px solid var(--rule); border-radius:6px; padding:10px 12px;
+}
+textarea{min-height:72px; resize:vertical;}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--gold); outline-offset:0; border-color:var(--gold);}
+.row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.muted{color:var(--muted); font-size:13px;}
+.small{font-size:13px;}
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  font-family:inherit; font-size:15px; font-weight:600; border-radius:8px;
+  padding:12px 16px; border:1px solid var(--ink); cursor:pointer;
+  background:var(--card); color:var(--text); min-height:46px;
+}
+.btn:active{transform:scale(.985);}
+.btn-primary{background:var(--ink); color:#f0ece0; border-color:var(--ink); width:100%; font-size:17px;}
+@media (prefers-color-scheme: dark){ .btn-primary{background:#f0ece0; color:#14110e;} }
+.btn-gold{background:var(--gold); color:#fff; border-color:var(--gold);}
+@media (prefers-color-scheme: dark){ .btn-gold{color:#14110e;} }
+.btn-quiet{border-color:var(--rule); color:var(--mid); background:transparent;}
+.btn-danger{border-color:var(--red); color:var(--red); background:transparent;}
+.btn-sm{padding:7px 12px; font-size:13px; min-height:34px; border-radius:6px;}
+.btn-row{display:flex; gap:8px; flex-wrap:wrap;}
+.btn-row .btn{flex:1;}
+/* ---------- chips ---------- */
+.chips{display:flex; flex-wrap:wrap; gap:7px;}
+.chip{
+  font-size:14px; padding:8px 13px; border-radius:999px; border:1px solid var(--rule);
+  background:var(--bg); color:var(--mid); cursor:pointer; user-select:none; min-height:38px;
+  display:inline-flex; align-items:center; gap:5px;
+}
+.chip.on{background:var(--ink); color:#f0ece0; border-color:var(--ink); font-weight:600;}
+@media (prefers-color-scheme: dark){ .chip.on{background:#f0ece0; color:#14110e;} }
+.chip.add{border-style:dashed; color:var(--gold); font-weight:700;}
+/* ---------- severity ---------- */
+.sev-wrap{text-align:center; padding:6px 4px 0;}
+.sev-num{font-family:'Playfair Display',Georgia,serif; font-size:54px; font-weight:700; line-height:1;}
+.sev-lbl{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.14em; margin-bottom:8px;}
+.sev-0 .sev-num,.sev-0 .sev-lbl{color:var(--muted);}
+.sev-mild .sev-num,.sev-mild .sev-lbl{color:var(--green);}
+.sev-mod .sev-num,.sev-mod .sev-lbl{color:var(--amber);}
+.sev-sev .sev-num,.sev-sev .sev-lbl{color:var(--red);}
+input[type=range]{width:100%; margin:6px 0 2px; accent-color:var(--gold); height:34px;}
+.sev-scale{display:flex; justify-content:space-between; font-size:11px; color:var(--muted); padding:0 2px;}
+/* ---------- toggle switch ---------- */
+.tog-row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 0;}
+.tog-label{font-size:15px; font-weight:600;}
+.tog-sub{font-size:12.5px; color:var(--muted); line-height:1.35;}
+.switch{position:relative; width:52px; height:31px; flex:0 0 auto;}
+.switch input{opacity:0; width:0; height:0;}
+.slider{position:absolute; inset:0; background:var(--rule); border-radius:999px; transition:.15s;}
+.slider:before{content:''; position:absolute; height:25px; width:25px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.15s;}
+.switch input:checked + .slider{background:var(--red);}
+.switch input:checked + .slider:before{transform:translateX(21px);}
+.switch.gold input:checked + .slider{background:var(--gold);}
+/* ---------- segmented ---------- */
+.seg{display:flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden;}
+.seg button{flex:1; font-family:inherit; font-size:14px; padding:10px 4px; border:none; background:transparent; color:var(--mid); cursor:pointer; border-right:1px solid var(--rule);}
+.seg button:last-child{border-right:none;}
+.seg button.on{background:var(--ink); color:#f0ece0; font-weight:700;}
+@media (prefers-color-scheme: dark){ .seg button.on{background:#f0ece0; color:#14110e;} }
+/* ---------- banners / callouts ---------- */
+.banner{background:var(--ink); color:#f0ece0; padding:12px 14px; margin-bottom:12px; border-radius:8px;}
+@media (prefers-color-scheme: dark){ .banner{background:#2a241d;} }
+.banner-label{font-size:10px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:#e8d8a0; margin-bottom:4px;}
+.banner-body{font-size:13.5px; line-height:1.5;}
+.banner-body strong{color:#e8d8a0;}
+.callout{background:var(--cream); border:.75px solid var(--rule); border-radius:8px; padding:11px 13px; margin:12px 0; font-size:13.5px;}
+.callout.flag{background:var(--red-light); border-color:var(--red);}
+.callout.amber{background:var(--amber-light); border-color:var(--amber);}
+.callout-label{font-size:10px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); margin-bottom:3px;}
+.callout.flag .callout-label{color:var(--red);}
+.callout.amber .callout-label{color:var(--amber);}
+/* ---------- history entries ---------- */
+.month-hdr{font-family:'Playfair Display',Georgia,serif; font-size:16px; font-weight:700; margin:18px 0 8px; padding-bottom:3px; border-bottom:1px solid var(--rule);}
+.month-hdr .mh-meta{font-family:'Source Serif 4',Georgia,serif; font-size:12px; font-weight:400; font-style:italic; color:var(--muted); float:right; margin-top:3px;}
+.entry{background:var(--card); border:.75px solid var(--rule-light); border-left:4px solid var(--rule); border-radius:0 8px 8px 0; padding:11px 13px; margin-bottom:8px;}
+.entry.e-none{border-left-color:var(--green);}
+.entry.e-mild{border-left-color:var(--green);}
+.entry.e-mod{border-left-color:var(--amber);}
+.entry.e-sev{border-left-color:var(--red);}
+.entry-top{display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
+.entry-date{font-weight:700; font-size:14.5px;}
+.entry-sev{font-family:'Playfair Display',Georgia,serif; font-size:19px; font-weight:700;}
+.e-none .entry-sev,.e-mild .entry-sev{color:var(--green);}
+.e-mod .entry-sev{color:var(--amber);}
+.e-sev .entry-sev{color:var(--red);}
+.entry-meta{font-size:12.5px; color:var(--muted); margin-top:1px;}
+.badge{display:inline-block; font-size:9.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; padding:2px 7px; border-radius:3px; margin-right:4px; vertical-align:1px;}
+.badge-crit{background:var(--red); color:#fff;}
+.badge-warn{background:var(--amber); color:#fff;}
+.badge-note{background:var(--blue); color:#fff;}
+.badge-ok{background:var(--green); color:#fff;}
+@media (prefers-color-scheme: dark){ .badge-crit,.badge-warn,.badge-note,.badge-ok{color:#14110e;} }
+.entry-detail{display:none; margin-top:8px; padding-top:8px; border-top:.75px solid var(--rule-light); font-size:13.5px; line-height:1.55;}
+.entry.open .entry-detail{display:block;}
+.entry-detail .dl{margin:0 0 4px;}
+.entry-detail .dt{font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--gold);}
+.filters{display:flex; gap:7px; flex-wrap:wrap; margin-bottom:10px;}
+/* ---------- calendar ---------- */
+.cal-nav{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+.cal-month{font-family:'Playfair Display',Georgia,serif; font-size:18px; font-weight:700;}
+.cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px;}
+.cal-dow{font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); text-align:center; padding:3px 0;}
+.cal-day{
+  aspect-ratio:1; border-radius:7px; border:.75px solid var(--rule-light); background:var(--card);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  font-size:13px; cursor:pointer; position:relative;
+}
+.cal-day.blank{background:transparent; border:none; cursor:default;}
+.cal-day.today{outline:2px solid var(--gold);}
+.cal-day.future{opacity:.35; cursor:default;}
+.cal-day .cd-num{font-weight:600; line-height:1;}
+.cal-day.d-none{background:var(--green-light); border-color:var(--green);}
+.cal-day.d-mild{background:var(--green-light); border-color:var(--green);}
+.cal-day.d-mod{background:var(--amber-light); border-color:var(--amber);}
+.cal-day.d-sev{background:var(--red-light); border-color:var(--red);}
+.cal-day .cd-sev{font-size:10px; font-weight:700; line-height:1;}
+.d-mild .cd-sev,.d-none .cd-sev{color:var(--green);}
+.d-mod .cd-sev{color:var(--amber);}
+.d-sev .cd-sev{color:var(--red);}
+.cd-dot{position:absolute; top:3px; right:4px; width:7px; height:7px; border-radius:50%; background:var(--red);}
+.cal-legend{display:flex; gap:11px; flex-wrap:wrap; margin-top:10px; font-size:11.5px; color:var(--muted);}
+.lg{display:inline-flex; align-items:center; gap:4px;}
+.lg i{width:11px; height:11px; border-radius:3px; display:inline-block; border:.75px solid var(--rule);}
+/* ---------- stats ---------- */
+.count-row{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:14px;}
+.count-card{padding:11px 8px; border-radius:7px; text-align:center; border-top:3px solid; background:var(--card); border-left:.75px solid var(--rule-light); border-right:.75px solid var(--rule-light); border-bottom:.75px solid var(--rule-light);}
+.count-card.green{border-top-color:var(--green);} .count-card.amber{border-top-color:var(--amber);}
+.count-card.red{border-top-color:var(--red);} .count-card.blue{border-top-color:var(--blue);}
+.count-num{font-family:'Playfair Display',Georgia,serif; font-size:26px; font-weight:700; line-height:1.05; margin-bottom:2px;}
+.green .count-num{color:var(--green);} .amber .count-num{color:var(--amber);}
+.red .count-num{color:var(--red);} .blue .count-num{color:var(--blue);}
+.count-lbl{font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--mid); line-height:1.3;}
+table.stats{width:100%; border-collapse:collapse; font-size:13px; margin:8px 0 14px;}
+table.stats th{background:var(--ink); color:#f0ece0; font-weight:600; text-align:left; padding:6px 8px; font-size:11.5px;}
+table.stats td{padding:6px 8px; border-bottom:.75px solid var(--rule-light); vertical-align:top;}
+table.stats tr:nth-child(even) td{background:var(--cream);}
+.bars{display:flex; align-items:flex-end; gap:6px; height:110px; margin:10px 2px 4px;}
+.bar-col{flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; justify-content:flex-end;}
+.bar{width:100%; max-width:46px; border-radius:3px 3px 0 0; background:var(--gold); min-height:2px;}
+.bar.b-red{background:var(--red);}
+.bar-lbl{font-size:10px; color:var(--muted); white-space:nowrap;}
+.bar-val{font-size:11px; font-weight:700;}
+/* ---------- nav ---------- */
+.bottom-nav{
+  position:fixed; bottom:0; left:0; right:0; z-index:50;
+  background:var(--ink); display:flex;
+  padding-bottom:env(safe-area-inset-bottom);
+  border-top:1px solid rgba(255,255,255,.08);
+}
+@media (prefers-color-scheme: dark){ .bottom-nav{background:#060504;} }
+.nav-btn{
+  flex:1; background:none; border:none; color:#9a9285; font-family:inherit; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; gap:2px; padding:9px 2px 7px; min-height:var(--nav-h);
+}
+.nav-btn svg{width:23px; height:23px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;}
+.nav-btn span{font-size:10px; font-weight:600; letter-spacing:.04em;}
+.nav-btn.on{color:#e8d8a0;}
+/* ---------- toast / modal ---------- */
+#toast{
+  position:fixed; left:50%; transform:translateX(-50%); bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);
+  background:var(--ink); color:#f0ece0; font-size:14px; font-weight:600; padding:11px 20px; border-radius:999px;
+  opacity:0; pointer-events:none; transition:opacity .25s; z-index:90; max-width:86vw; text-align:center;
+}
+@media (prefers-color-scheme: dark){ #toast{background:#f0ece0; color:#14110e;} }
+#toast.show{opacity:1;}
+.modal-bg{position:fixed; inset:0; background:rgba(10,8,6,.55); z-index:80; display:none; align-items:flex-end; justify-content:center;}
+.modal-bg.show{display:flex;}
+.modal{background:var(--bg); width:100%; max-width:560px; border-radius:16px 16px 0 0; padding:18px 16px calc(18px + env(safe-area-inset-bottom)); max-height:82vh; overflow-y:auto;}
+.modal h3{font-family:'Playfair Display',Georgia,serif; font-size:18px; margin:0 0 10px;}
+/* ---------- settings ---------- */
+.set-row{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:13px 2px; border-bottom:.75px solid var(--rule-light);}
+.set-row:last-child{border-bottom:none;}
+.set-name{font-weight:600; font-size:15px;}
+.set-sub{font-size:12.5px; color:var(--muted); line-height:1.35;}
+.hidden{display:none !important;}
+/* ---------- print report ---------- */
+#printArea{display:none;}
+@media print{
+  body{background:#fff; color:#0e0c0a; padding:0; font-size:9.5pt;}
+  .app-header,.tab-page,.bottom-nav,#toast,.modal-bg{display:none !important;}
+  #printArea{display:block; max-width:7.5in; margin:0 auto;}
+  #printArea .p-hdr{border-top:3px double #0e0c0a; border-bottom:3px double #0e0c0a; padding:10px 0 12px; margin-bottom:18px;}
+  #printArea .p-eyebrow{font-size:7pt; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:#8a6a20; margin-bottom:5px;}
+  #printArea .p-title{font-family:'Playfair Display',Georgia,serif; font-size:21pt; font-weight:700; line-height:1.1; color:#0e0c0a;}
+  #printArea .p-title em{font-style:italic; color:#8a6a20;}
+  #printArea .p-meta{font-size:8.5pt; color:#7a7268; font-style:italic; margin-top:5px; line-height:1.7;}
+  #printArea table{width:100%; border-collapse:collapse; font-size:8pt; margin:8px 0 16px;}
+  #printArea th{background:#0e0c0a; color:#f0ece0; font-weight:600; text-align:left; padding:5px 7px; font-size:7.5pt;}
+  #printArea td{padding:4px 7px; border-bottom:.75px solid #e4ddd4; vertical-align:top; color:#0e0c0a;}
+  #printArea tr:nth-child(even) td{background:#f8f5f0;}
+  #printArea tr{break-inside:avoid;}
+  #printArea thead{display:table-header-group;}
+  #printArea .p-sec{font-family:'Playfair Display',Georgia,serif; font-size:12pt; font-weight:700; border-bottom:1.5px solid #0e0c0a; padding-bottom:3px; margin:16px 0 8px; color:#0e0c0a;}
+  #printArea .p-foot{margin-top:22px; padding-top:10px; border-top:.75px solid #c8bfb0; font-size:7.5pt; color:#7a7268; font-style:italic; display:flex; justify-content:space-between; gap:12px;}
+  #printArea .p-cert{margin-top:26px; font-size:8.5pt; color:#0e0c0a;}
+  #printArea .p-sigline{margin-top:34px; display:flex; gap:30px;}
+  #printArea .p-sigline div{flex:1; border-top:.75px solid #0e0c0a; padding-top:3px; font-size:7.5pt; color:#7a7268;}
+  @page{margin:.6in .55in; size:letter;}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="eyebrow">Personal Medical Record · Confidential</div>
+  <div class="hdr-flex">
+    <div class="app-title">Headache <em>Log</em></div>
+    <div class="hdr-date" id="hdrDate"></div>
+  </div>
+</header>
+
+<!-- ================= LOG TAB ================= -->
+<main class="tab-page active" id="page-log">
+  <div id="installHint" class="banner hidden">
+    <div class="banner-label">Install as App</div>
+    <div class="banner-body">In Safari, tap the <strong>Share</strong> button, then <strong>Add to Home Screen</strong>. The log opens full-screen and works offline. <button class="btn btn-sm btn-quiet" style="color:#e8d8a0; border-color:#6a6255; margin-top:6px;" onclick="UI.dismissInstall()">Dismiss</button></div>
+  </div>
+  <div id="backupHint" class="callout amber hidden">
+    <div class="callout-label">Backup Reminder</div>
+    It has been a while since your last backup. <strong>Settings &rarr; Export backup</strong> keeps your record safe.
+  </div>
+  <div id="ongoingHint" class="callout flag hidden">
+    <div class="callout-label">Attack In Progress</div>
+    <span id="ongoingTxt"></span>
+    <div class="btn-row" style="margin-top:8px;">
+      <button class="btn btn-sm btn-danger" onclick="UI.endOngoing()">End attack now</button>
+    </div>
+  </div>
+
+  <div class="sec-eyebrow">Daily Entry</div>
+  <h2 class="sec" id="logFormTitle">Log Today</h2>
+
+  <div class="card">
+    <div class="btn-row">
+      <button class="btn btn-gold" id="btnNoHeadache" onclick="UI.logHeadacheFree()">&#10003;&nbsp;No headache today</button>
+    </div>
+    <p class="muted" style="margin:8px 0 0;">Log every day — headache-free days included. A continuous daily record carries far more weight than one with gaps.</p>
+  </div>
+
+  <div class="card">
+    <div class="row2">
+      <div><label class="fld">Date</label><input type="date" id="fDate"></div>
+      <div><label class="fld">Start time</label><input type="time" id="fTime"></div>
+    </div>
+    <div class="row2">
+      <div><label class="fld">End time</label><input type="time" id="fEnd"></div>
+      <div style="display:flex; align-items:flex-end; padding-bottom:4px;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:14px;"><input type="checkbox" id="fOngoing" style="width:22px;height:22px;"> Still ongoing</label>
+      </div>
+    </div>
+
+    <label class="fld">Pain severity</label>
+    <div class="sev-wrap" id="sevWrap">
+      <div class="sev-num" id="sevNum">5</div>
+      <div class="sev-lbl" id="sevLbl">Moderate</div>
+      <input type="range" id="fSev" min="0" max="10" step="1" value="5">
+      <div class="sev-scale"><span>0 none</span><span>5</span><span>10 worst</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tog-row">
+      <div>
+        <div class="tog-label">Prostrating attack</div>
+        <div class="tog-sub">Had to stop what you were doing and lie down / rest</div>
+      </div>
+      <label class="switch"><input type="checkbox" id="fPro" onchange="UI.proToggle()"><span class="slider"></span></label>
+    </div>
+    <div id="proExtra" class="hidden">
+      <label class="fld">Time lying down / out of action (minutes)</label>
+      <input type="number" id="fProMin" inputmode="numeric" placeholder="e.g. 90">
+      <div class="tog-row" style="margin-top:10px;">
+        <div>
+          <div class="tog-label">Out for the rest of the day</div>
+          <div class="tog-sub">Unable to return to normal activity afterward</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="fWiped"><span class="slider"></span></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <label class="fld" style="margin-top:0;">Symptoms</label>
+    <div class="chips" id="chipsSym"></div>
+    <label class="fld">Possible triggers</label>
+    <div class="chips" id="chipsTrg"></div>
+  </div>
+
+  <div class="card">
+    <label class="fld" style="margin-top:0;">Medication taken</label>
+    <div class="chips" id="chipsMed"></div>
+    <label class="fld">Relief from medication</label>
+    <div class="seg" id="segRelief">
+      <button data-v="">N/A</button><button data-v="none">None</button><button data-v="partial">Partial</button><button data-v="full">Full</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <label class="fld" style="margin-top:0;">Work / life impact</label>
+    <div class="chips" id="chipsImp"></div>
+    <div class="row2" style="margin-top:10px;">
+      <div><label class="fld">Work hours missed</label><input type="number" id="fHrs" inputmode="decimal" step="0.5" placeholder="0"></div>
+      <div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <label class="fld" style="margin-top:0;">Notes <span style="font-weight:400; text-transform:none; letter-spacing:0;">(what it felt like, what you had to do)</span></label>
+    <textarea id="fNotes" placeholder="e.g. Throbbing behind right eye. Left meeting, lay in dark bedroom until 4pm."></textarea>
+  </div>
+
+  <button class="btn btn-primary" id="btnSave" onclick="UI.saveEntry()">Save entry</button>
+  <button class="btn btn-quiet" id="btnCancelEdit" style="width:100%; margin-top:8px;" onclick="UI.cancelEdit()" hidden>Cancel edit</button>
+  <p class="muted" style="text-align:center; margin-top:12px;">Entries are stored on this device only. Back up regularly from Settings.</p>
+</main>
+
+<!-- ================= HISTORY TAB ================= -->
+<main class="tab-page" id="page-history">
+  <div class="sec-eyebrow">Record</div>
+  <h2 class="sec">History</h2>
+  <div class="filters">
+    <button class="chip" id="filtPro" onclick="UI.toggleFilter('pro')">Prostrating only</button>
+    <button class="chip" id="filtSev" onclick="UI.toggleFilter('sev')">Severity 7+</button>
+    <button class="chip" id="filtHa" onclick="UI.toggleFilter('ha')">Hide headache-free</button>
+  </div>
+  <div class="btn-row" style="margin-bottom:14px;">
+    <button class="btn btn-sm" onclick="UI.printReport()">&#128424;&nbsp;Print / Save PDF</button>
+    <button class="btn btn-sm" onclick="UI.exportXLSX()">&#11015;&nbsp;Excel</button>
+  </div>
+  <div id="historyList"></div>
+</main>
+
+<!-- ================= CALENDAR TAB ================= -->
+<main class="tab-page" id="page-cal">
+  <div class="sec-eyebrow">Coverage</div>
+  <h2 class="sec">Calendar</h2>
+  <div class="cal-nav">
+    <button class="btn btn-sm btn-quiet" onclick="UI.calMove(-1)">&larr; Prev</button>
+    <div class="cal-month" id="calMonth"></div>
+    <button class="btn btn-sm btn-quiet" id="calNext" onclick="UI.calMove(1)">Next &rarr;</button>
+  </div>
+  <div class="cal-grid" id="calGrid"></div>
+  <div class="cal-legend">
+    <span class="lg"><i style="background:var(--green-light); border-color:var(--green);"></i> 0–3</span>
+    <span class="lg"><i style="background:var(--amber-light); border-color:var(--amber);"></i> 4–6</span>
+    <span class="lg"><i style="background:var(--red-light); border-color:var(--red);"></i> 7–10</span>
+    <span class="lg"><i style="background:var(--card);"></i> not logged</span>
+    <span class="lg"><span class="cd-dot" style="position:static;"></span> prostrating</span>
+  </div>
+  <div class="callout" id="calCoverage" style="margin-top:14px;"></div>
+</main>
+
+<!-- ================= STATS TAB ================= -->
+<main class="tab-page" id="page-stats">
+  <div class="sec-eyebrow">Summary</div>
+  <h2 class="sec">Monthly Statistics</h2>
+  <div id="statsBody"></div>
+</main>
+
+<!-- ================= SETTINGS TAB ================= -->
+<main class="tab-page" id="page-set">
+  <div class="sec-eyebrow">Data &amp; Options</div>
+  <h2 class="sec">Settings</h2>
+
+  <div class="card">
+    <div class="set-row">
+      <div><div class="set-name">Export backup (JSON)</div><div class="set-sub">Complete copy of every entry. Save to Files / OneDrive.</div></div>
+      <button class="btn btn-sm" onclick="UI.exportJSON()">Export</button>
+    </div>
+    <div class="set-row">
+      <div><div class="set-name">Import / restore</div><div class="set-sub">JSON backup, or Excel/CSV from the old Windows app.</div></div>
+      <button class="btn btn-sm" onclick="document.getElementById('fileImport').click()">Import</button>
+      <input type="file" id="fileImport" accept=".json,.xlsx,.xls,.csv" class="hidden" onchange="UI.importFile(this)">
+    </div>
+    <div class="set-row">
+      <div><div class="set-name">Export Excel (.xlsx)</div><div class="set-sub">Spreadsheet with full log + monthly summary sheet.</div></div>
+      <button class="btn btn-sm" onclick="UI.exportXLSX()">Export</button>
+    </div>
+    <div class="set-row">
+      <div><div class="set-name">Print / Save as PDF</div><div class="set-sub">Formal report of the full record, ready to hand to a provider or attorney.</div></div>
+      <button class="btn btn-sm" onclick="UI.printReport()">Print</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <label class="fld" style="margin-top:0;">Name on printed reports</label>
+    <input type="text" id="setName" onchange="UI.saveSettings()">
+    <label class="fld">ID line on printed reports (optional)</label>
+    <input type="text" id="setId" placeholder="e.g. VA File #..." onchange="UI.saveSettings()">
+  </div>
+
+  <div class="card">
+    <div class="set-row">
+      <div><div class="set-name">Storage status</div><div class="set-sub" id="storageInfo">—</div></div>
+    </div>
+    <div class="set-row">
+      <div><div class="set-name">Clear all data</div><div class="set-sub">Permanently deletes every entry on this device.</div></div>
+      <button class="btn btn-sm btn-danger" onclick="UI.clearAll()">Clear</button>
+    </div>
+  </div>
+  <p class="muted" style="text-align:center;">Headache Log · v2.0 · All data stays on this device.<br><span id="entryCount"></span></p>
+</main>
+
+<!-- nav -->
+<nav class="bottom-nav">
+  <button class="nav-btn on" id="nb-log" onclick="UI.tab('log')">
+    <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Log</span>
+  </button>
+  <button class="nav-btn" id="nb-history" onclick="UI.tab('history')">
+    <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>History</span>
+  </button>
+  <button class="nav-btn" id="nb-cal" onclick="UI.tab('cal')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Calendar</span>
+  </button>
+  <button class="nav-btn" id="nb-stats" onclick="UI.tab('stats')">
+    <svg viewBox="0 0 24 24"><line x1="4" y1="20" x2="4" y2="12"/><line x1="10" y1="20" x2="10" y2="6"/><line x1="16" y1="20" x2="16" y2="10"/><line x1="22" y1="20" x2="2" y2="20"/></svg><span>Stats</span>
+  </button>
+  <button class="nav-btn" id="nb-set" onclick="UI.tab('set')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span>Settings</span>
+  </button>
+</nav>
+
+<div id="toast"></div>
+
+<!-- import preview modal -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<!-- print report -->
+<div id="printArea"></div>
+
+<script id="core">
+/* ============ CORE (pure logic — no DOM) ============ */
+var Core = (function(){
+  function pad2(n){ return (n<10?'0':'')+n; }
+  function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+  function nowTime(){ var d=new Date(); return pad2(d.getHours())+':'+pad2(d.getMinutes()); }
+  var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function fmtDate(ds){ if(!ds) return ''; var p=ds.split('-'); return MN[+p[1]-1].slice(0,3)+' '+(+p[2])+', '+p[0]; }
+  function fmtDateLong(ds){ if(!ds) return ''; var p=ds.split('-'); return MN[+p[1]-1]+' '+(+p[2])+', '+p[0]; }
+  function fmtTime(t){ if(!t) return ''; var p=t.split(':'), h=+p[0], ap=h>=12?'PM':'AM'; h=h%12; if(h===0)h=12; return h+':'+p[1]+' '+ap; }
+  function monthKey(ds){ return ds ? ds.slice(0,7) : ''; }
+  function monthLabel(mk){ var p=mk.split('-'); return MN[+p[1]-1]+' '+p[0]; }
+  function daysInMonth(mk){ var p=mk.split('-'); return new Date(+p[0], +p[1], 0).getDate(); }
+  function calcDuration(start,end){
+    if(!start||!end) return null;
+    var s=start.split(':'), e=end.split(':');
+    var m=(+e[0]*60 + +e[1]) - (+s[0]*60 + +s[1]);
+    if(m<0) m+=1440; /* overnight */
+    return m;
+  }
+  function fmtDur(min){
+    if(min==null||isNaN(min)) return '';
+    var h=Math.floor(min/60), m=min%60;
+    if(h&&m) return h+' h '+m+' m';
+    if(h) return h+' h';
+    return m+' m';
+  }
+  function sevBand(sev, type){
+    if(type==='none'||sev===0) return {label:'No headache', cls:'none'};
+    if(sev<=3) return {label:'Mild', cls:'mild'};
+    if(sev<=6) return {label:'Moderate', cls:'mod'};
+    if(sev<=8) return {label:'Severe', cls:'sev'};
+    return {label:'Worst', cls:'sev'};
+  }
+  function uuid(){
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){
+      var r=Math.random()*16|0, v=c==='x'?r:(r&0x3|0x8); return v.toString(16);
+    });
+  }
+  function isHeadache(e){ return e.type!=='none'; }
+  function cmpEntry(a,b){
+    if(a.date!==b.date) return a.date<b.date?1:-1;
+    var at=a.time||'00:00', bt=b.time||'00:00';
+    if(at!==bt) return at<bt?1:-1;
+    return (a.created||'')<(b.created||'')?1:-1;
+  }
+  function aggregateMonth(entries, mk){
+    var hs=entries.filter(function(e){ return monthKey(e.date)===mk && isHeadache(e); });
+    var loggedDays={}, haDays={}, pro=0, wiped=0, sevSum=0, sevMax=0, hrs=0, trg={}, sym={};
+    entries.forEach(function(e){ if(monthKey(e.date)===mk) loggedDays[e.date]=1; });
+    hs.forEach(function(e){
+      haDays[e.date]=1;
+      if(e.prostrating){ pro++; if(e.wipedOut) wiped++; }
+      sevSum+=e.severity||0; if((e.severity||0)>sevMax) sevMax=e.severity||0;
+      hrs+= +e.workHoursMissed||0;
+      (e.triggers||[]).forEach(function(t){ trg[t]=(trg[t]||0)+1; });
+      (e.symptoms||[]).forEach(function(s){ sym[s]=(sym[s]||0)+1; });
+    });
+    function top(o){ return Object.keys(o).sort(function(a,b){ return o[b]-o[a]; }).slice(0,3); }
+    return {
+      mk:mk, headaches:hs.length, haDays:Object.keys(haDays).length,
+      loggedDays:Object.keys(loggedDays).length, daysInMonth:daysInMonth(mk),
+      prostrating:pro, wipedOut:wiped,
+      avgSev: hs.length? Math.round(sevSum/hs.length*10)/10 : 0,
+      maxSev: sevMax, hoursMissed: Math.round(hrs*10)/10,
+      topTriggers: top(trg), topSymptoms: top(sym)
+    };
+  }
+  var XCOLS=['Date','Start Time','End Time','Duration (min)','Severity (0-10)','Prostrating (Y/N)','Minutes Lying Down','Out Rest of Day (Y/N)','Symptoms','Triggers','Medications','Relief','Impact','Work Hours Missed','Notes','Entry Type','Logged At'];
+  function entryRow(e){
+    var dur = e.durationMin!=null ? e.durationMin : calcDuration(e.time,e.endTime);
+    return [
+      e.date, e.time||'', e.endTime||'', dur==null?'':dur,
+      e.type==='none'?0:(e.severity!=null?e.severity:''),
+      e.prostrating?'Y':'N', e.prostratingMin!=null&&e.prostrating?e.prostratingMin:'',
+      e.wipedOut?'Y':'N',
+      (e.symptoms||[]).join('; '), (e.triggers||[]).join('; '), (e.meds||[]).join('; '),
+      e.relief||'', (e.impact||[]).join('; '), e.workHoursMissed!=null&&e.workHoursMissed!==''?e.workHoursMissed:'',
+      e.notes||'', e.type==='none'?'Headache-free day':'Headache', e.created||''
+    ];
+  }
+  function buildRows(entries){
+    var rows=[XCOLS.slice()];
+    entries.slice().sort(cmpEntry).reverse().forEach(function(e){ rows.push(entryRow(e)); });
+    return rows;
+  }
+  function csvCell(v){
+    v = v==null ? '' : String(v);
+    if(/[",\n\r]/.test(v)) v = '"'+v.replace(/"/g,'""')+'"';
+    return v;
+  }
+  function toCSV(rows){ return rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n'); }
+  function parseCSV(text){
+    var rows=[], row=[], cur='', q=false, i=0;
+    text = String(text).replace(/^﻿/,'');
+    while(i<text.length){
+      var c=text[i];
+      if(q){
+        if(c==='"'){ if(text[i+1]==='"'){ cur+='"'; i+=2; continue; } q=false; i++; continue; }
+        cur+=c; i++; continue;
+      }
+      if(c==='"'){ q=true; i++; continue; }
+      if(c===','){ row.push(cur); cur=''; i++; continue; }
+      if(c==='\r'){ i++; continue; }
+      if(c==='\n'){ row.push(cur); rows.push(row); row=[]; cur=''; i++; continue; }
+      cur+=c; i++;
+    }
+    if(cur!==''||row.length){ row.push(cur); rows.push(row); }
+    return rows.filter(function(r){ return r.some(function(c){ return String(c).trim()!==''; }); });
+  }
+  /* header auto-mapping for imports from the old app / Excel */
+  var HMAP=[
+    ['date',            /^date$|^day$|entry date/],
+    ['time',            /start.?time|^time$|onset|^start$/],
+    ['endTime',         /end.?time|^end$|stop/],
+    ['durationMin',     /duration/],
+    ['severity',        /severity|^pain|intensity|^level$/],
+    ['prostrating',     /prostrat/],
+    ['prostratingMin',  /lying|laying|down.*min|bed.*min/],
+    ['wipedOut',        /out rest|rest of day|wiped|incapacit/],
+    ['symptoms',        /symptom/],
+    ['triggers',        /trigger/],
+    ['meds',            /^med|medication|medicine|treatment|rx/],
+    ['relief',          /relief/],
+    ['impact',          /impact|missed.*(work|event)|work.*life/],
+    ['workHoursMissed', /hours.*miss|miss.*hours/],
+    ['notes',           /note|comment|description/],
+    ['type',            /entry type|^type$/],
+    ['created',         /logged at|created|timestamp/]
+  ];
+  function mapHeaders(hdr){
+    var map={}, unmapped=[];
+    hdr.forEach(function(h,i){
+      var hl=String(h).trim().toLowerCase();
+      if(!hl) return;
+      for(var k=0;k<HMAP.length;k++){
+        if(HMAP[k][1].test(hl) && map[HMAP[k][0]]==null){ map[HMAP[k][0]]=i; return; }
+      }
+      unmapped.push(h);
+    });
+    return {map:map, unmapped:unmapped};
+  }
+  function parseDateCell(v){
+    if(v==null||v==='') return '';
+    if(typeof v==='number'){ /* Excel serial date */
+      var d=new Date(Math.round((v-25569)*86400*1000));
+      return d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate());
+    }
+    var s=String(v).trim();
+    var m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if(m) return m[1]+'-'+pad2(+m[2])+'-'+pad2(+m[3]);
+    m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+    if(m){ var y=+m[3]; if(y<100) y+=2000; return y+'-'+pad2(+m[1])+'-'+pad2(+m[2]); }
+    var d2=new Date(s);
+    if(!isNaN(d2)) return d2.getFullYear()+'-'+pad2(d2.getMonth()+1)+'-'+pad2(d2.getDate());
+    return '';
+  }
+  function parseTimeCell(v){
+    if(v==null||v==='') return '';
+    if(typeof v==='number'){ var mins=Math.round(v*1440)%1440; return pad2(Math.floor(mins/60))+':'+pad2(mins%60); }
+    var s=String(v).trim();
+    var m=s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp][Mm]?)?/);
+    if(!m) return '';
+    var h=+m[1], mi=m[2];
+    if(m[3]){ var ap=m[3].toLowerCase(); if(ap[0]==='p'&&h<12)h+=12; if(ap[0]==='a'&&h===12)h=0; }
+    if(h>23) return '';
+    return pad2(h)+':'+mi;
+  }
+  function yn(v){ var s=String(v==null?'':v).trim().toLowerCase(); return s==='y'||s==='yes'||s==='true'||s==='1'||s==='x'; }
+  function splitList(v){ return String(v==null?'':v).split(/;|\||,/).map(function(s){ return s.trim(); }).filter(Boolean); }
+  function rowsToEntries(rows, mapping, foldUnmapped){
+    var map=mapping.map, hdrRow=rows[0], out=[], skipped=0;
+    var unmappedIdx=[];
+    if(foldUnmapped){
+      hdrRow.forEach(function(h,i){
+        var used=Object.keys(map).some(function(k){ return map[k]===i; });
+        if(!used && String(h).trim()) unmappedIdx.push(i);
+      });
+    }
+    for(var r=1;r<rows.length;r++){
+      var row=rows[r];
+      var g=function(f){ return map[f]!=null ? row[map[f]] : undefined; };
+      var date=parseDateCell(g('date'));
+      if(!date){ skipped++; continue; }
+      var sevRaw=g('severity');
+      var sev = sevRaw===''||sevRaw==null ? null : Math.max(0, Math.min(10, Math.round(+String(sevRaw).replace(/[^\d.]/g,'')||0)));
+      var typeRaw=String(g('type')||'').toLowerCase();
+      var type = typeRaw.indexOf('free')>=0 || sev===0 ? 'none' : 'headache';
+      var notes=String(g('notes')||'');
+      if(foldUnmapped && unmappedIdx.length){
+        var extra=unmappedIdx.map(function(i){ var v=row[i]; return (v==null||String(v).trim()==='')?'':String(hdrRow[i]).trim()+': '+String(v).trim(); }).filter(Boolean).join(' · ');
+        if(extra) notes = notes ? notes+' — '+extra : extra;
+      }
+      var durRaw=g('durationMin');
+      out.push({
+        id:uuid(), date:date,
+        time:parseTimeCell(g('time')), endTime:parseTimeCell(g('endTime')),
+        durationMin: durRaw===''||durRaw==null ? null : (+String(durRaw).replace(/[^\d.]/g,'')||null),
+        severity: type==='none' ? 0 : (sev==null?5:sev),
+        type:type,
+        prostrating:yn(g('prostrating')),
+        prostratingMin: g('prostratingMin')!=null&&String(g('prostratingMin')).trim()!=='' ? (+String(g('prostratingMin')).replace(/[^\d.]/g,'')||null) : null,
+        wipedOut:yn(g('wipedOut')),
+        symptoms:splitList(g('symptoms')), triggers:splitList(g('triggers')), meds:splitList(g('meds')),
+        relief:String(g('relief')||'').toLowerCase().replace(/[^a-z]/g,'')||'',
+        impact:splitList(g('impact')),
+        workHoursMissed: g('workHoursMissed')!=null&&String(g('workHoursMissed')).trim()!=='' ? +String(g('workHoursMissed')).replace(/[^\d.]/g,'') : null,
+        notes:notes, ongoing:false,
+        created:String(g('created')||'')||new Date().toISOString(),
+        imported:true
+      });
+    }
+    return {entries:out, skipped:skipped};
+  }
+  function dupKey(e){ return e.date+'|'+(e.time||'')+'|'+(e.type==='none'?'none':e.severity); }
+  function mergeEntries(existing, incoming){
+    var ids={}, keys={};
+    existing.forEach(function(e){ ids[e.id]=1; keys[dupKey(e)]=1; });
+    var added=0, skipped=0, merged=existing.slice();
+    incoming.forEach(function(e){
+      if(ids[e.id] || keys[dupKey(e)]){ skipped++; return; }
+      merged.push(e); ids[e.id]=1; keys[dupKey(e)]=1; added++;
+    });
+    return {merged:merged, added:added, skipped:skipped};
+  }
+  function validateBackup(obj){
+    if(!obj || typeof obj!=='object') return null;
+    var arr = Array.isArray(obj.entries) ? obj.entries : (Array.isArray(obj) ? obj : null);
+    if(!arr) return null;
+    var clean=[];
+    arr.forEach(function(e){
+      if(!e || typeof e!=='object' || !e.date || !/^\d{4}-\d{2}-\d{2}$/.test(e.date)) return;
+      clean.push({
+        id: e.id || uuid(), date:e.date, time:e.time||'', endTime:e.endTime||'',
+        durationMin: e.durationMin!=null ? e.durationMin : null,
+        severity: typeof e.severity==='number' ? Math.max(0,Math.min(10,e.severity)) : 0,
+        type: e.type==='none' ? 'none' : 'headache',
+        prostrating: !!e.prostrating,
+        prostratingMin: e.prostratingMin!=null ? e.prostratingMin : null,
+        wipedOut: !!e.wipedOut,
+        symptoms: Array.isArray(e.symptoms)?e.symptoms:[], triggers: Array.isArray(e.triggers)?e.triggers:[],
+        meds: Array.isArray(e.meds)?e.meds:[], relief: e.relief||'',
+        impact: Array.isArray(e.impact)?e.impact:[],
+        workHoursMissed: e.workHoursMissed!=null && e.workHoursMissed!=='' ? +e.workHoursMissed : null,
+        notes: e.notes||'', ongoing: !!e.ongoing, created: e.created||'', modified: e.modified||'', imported: !!e.imported
+      });
+    });
+    return clean;
+  }
+  function monthKeysBetween(entries){
+    if(!entries.length) return [];
+    var keys={}; entries.forEach(function(e){ keys[monthKey(e.date)]=1; });
+    return Object.keys(keys).sort().reverse();
+  }
+  return {
+    pad2:pad2, todayStr:todayStr, nowTime:nowTime, fmtDate:fmtDate, fmtDateLong:fmtDateLong, fmtTime:fmtTime,
+    monthKey:monthKey, monthLabel:monthLabel, daysInMonth:daysInMonth, calcDuration:calcDuration, fmtDur:fmtDur,
+    sevBand:sevBand, uuid:uuid, isHeadache:isHeadache, cmpEntry:cmpEntry, aggregateMonth:aggregateMonth,
+    XCOLS:XCOLS, entryRow:entryRow, buildRows:buildRows, toCSV:toCSV, parseCSV:parseCSV,
+    mapHeaders:mapHeaders, rowsToEntries:rowsToEntries, mergeEntries:mergeEntries, validateBackup:validateBackup,
+    parseDateCell:parseDateCell, parseTimeCell:parseTimeCell, monthKeysBetween:monthKeysBetween
+  };
+})();
+if(typeof module!=='undefined' && module.exports){ module.exports = Core; }
+</script>
+
+<script id="ui">
+/* ============ STORE + UI ============ */
+var Store = {
+  KEY:'headacheLog.v2',
+  data:null,
+  defaults:function(){
+    return {
+      version:2,
+      settings:{
+        name:'Jason Ryan Tiedel', idLine:'VA File #321849083',
+        lastBackup:'', installDismissed:false,
+        customSymptoms:[], customTriggers:[], customMeds:[], customImpact:[]
+      },
+      entries:[]
+    };
+  },
+  load:function(){
+    try{
+      var raw=localStorage.getItem(this.KEY);
+      if(raw){ this.data=JSON.parse(raw); }
+    }catch(e){}
+    if(!this.data || !Array.isArray(this.data.entries)) this.data=this.defaults();
+    if(!this.data.settings) this.data.settings=this.defaults().settings;
+    /* migrate from v1 (old Windows app) if present */
+    try{
+      if(!this.data.entries.length){
+        var oldKeys=['headacheLog.v1','headacheLog','headache-log'];
+        for(var i=0;i<oldKeys.length;i++){
+          var o=localStorage.getItem(oldKeys[i]);
+          if(o){
+            var parsed=JSON.parse(o);
+            var clean=Core.validateBackup(parsed);
+            if(clean && clean.length){ this.data.entries=clean; this.save(); break; }
+          }
+        }
+      }
+    }catch(e){}
+  },
+  save:function(){
+    try{ localStorage.setItem(this.KEY, JSON.stringify(this.data)); }
+    catch(e){ UI.toast('Storage error — export a backup now'); }
+  }
+};
+
+var UI = {
+  curTab:'log', editId:null, calCursor:null,
+  filters:{pro:false, sev:false, ha:false},
+  SYM:['Throbbing','One-sided','Behind eye','Nausea','Vomiting','Light sensitivity','Sound sensitivity','Aura / visual','Dizziness','Neck pain'],
+  TRG:['Stress','Poor sleep','Screens','Noise','Bright light','Weather','Skipped meal','Caffeine','Alcohol','Exertion','Unknown'],
+  MED:['Ibuprofen','Acetaminophen','Naproxen','Excedrin','Prescription','None'],
+  IMP:['Missed work','Left work early','Worked through it','Skipped chores','Missed family/social','Avoided driving'],
+
+  init:function(){
+    Store.load();
+    document.getElementById('hdrDate').innerHTML = Core.fmtDateLong(Core.todayStr());
+    this.renderChips();
+    this.resetForm();
+    this.restoreDraft();
+    this.calCursor = Core.monthKey(Core.todayStr());
+    var s=Store.data.settings;
+    document.getElementById('setName').value = s.name||'';
+    document.getElementById('setId').value = s.idLine||'';
+    /* install hint */
+    var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    var standalone = window.navigator.standalone===true || window.matchMedia('(display-mode: standalone)').matches;
+    if(isIOS && !standalone && !s.installDismissed) document.getElementById('installHint').classList.remove('hidden');
+    /* backup reminder */
+    if(this.backupDue()) document.getElementById('backupHint').classList.remove('hidden');
+    this.renderOngoing();
+    this.updateStorageInfo();
+    /* form events */
+    var self=this;
+    document.getElementById('fSev').addEventListener('input', function(){ self.sevUpdate(); });
+    document.getElementById('fOngoing').addEventListener('change', function(){
+      document.getElementById('fEnd').disabled=this.checked;
+      if(this.checked) document.getElementById('fEnd').value='';
+      self.saveDraft();
+    });
+    ['fDate','fTime','fEnd','fProMin','fHrs','fNotes'].forEach(function(id){
+      document.getElementById(id).addEventListener('input', function(){ self.saveDraft(); });
+    });
+    document.getElementById('fPro').addEventListener('change', function(){ self.saveDraft(); });
+    document.getElementById('fWiped').addEventListener('change', function(){ self.saveDraft(); });
+    document.querySelectorAll('#segRelief button').forEach(function(b){
+      b.addEventListener('click', function(){
+        document.querySelectorAll('#segRelief button').forEach(function(x){ x.classList.remove('on'); });
+        b.classList.add('on'); self.saveDraft();
+      });
+    });
+    this.sevUpdate(true);
+    if(navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(function(){}); }
+    if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+  },
+
+  /* ---------- tabs ---------- */
+  tab:function(t){
+    this.curTab=t;
+    document.querySelectorAll('.tab-page').forEach(function(p){ p.classList.remove('active'); });
+    document.getElementById('page-'+t).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.remove('on'); });
+    document.getElementById('nb-'+t).classList.add('on');
+    if(t==='history') this.renderHistory();
+    if(t==='cal') this.renderCal();
+    if(t==='stats') this.renderStats();
+    if(t==='set') this.updateStorageInfo();
+    window.scrollTo(0,0);
+  },
+
+  /* ---------- chips ---------- */
+  chipSet:function(containerId, list, customKey){
+    var self=this, wrap=document.getElementById(containerId);
+    wrap.innerHTML='';
+    var custom=Store.data.settings[customKey]||[];
+    list.concat(custom).forEach(function(name){
+      var c=document.createElement('button');
+      c.type='button'; c.className='chip'; c.textContent=name;
+      c.onclick=function(){ c.classList.toggle('on'); self.saveDraft(); };
+      wrap.appendChild(c);
+    });
+    var add=document.createElement('button');
+    add.type='button'; add.className='chip add'; add.textContent='+ Add';
+    add.onclick=function(){
+      var v=prompt('Add option:');
+      if(!v) return; v=v.trim(); if(!v) return;
+      var arr=Store.data.settings[customKey]||(Store.data.settings[customKey]=[]);
+      if(arr.indexOf(v)<0 && list.indexOf(v)<0) arr.push(v);
+      Store.save();
+      var sel=self.chipValues(containerId); sel.push(v);
+      self.chipSet(containerId, list, customKey);
+      self.chipSelect(containerId, sel);
+      self.saveDraft();
+    };
+    wrap.appendChild(add);
+  },
+  renderChips:function(){
+    this.chipSet('chipsSym', this.SYM, 'customSymptoms');
+    this.chipSet('chipsTrg', this.TRG, 'customTriggers');
+    this.chipSet('chipsMed', this.MED, 'customMeds');
+    this.chipSet('chipsImp', this.IMP, 'customImpact');
+  },
+  chipValues:function(containerId){
+    return Array.prototype.slice.call(document.querySelectorAll('#'+containerId+' .chip.on')).map(function(c){ return c.textContent; });
+  },
+  chipSelect:function(containerId, values){
+    document.querySelectorAll('#'+containerId+' .chip').forEach(function(c){
+      if(values.indexOf(c.textContent)>=0) c.classList.add('on'); else c.classList.remove('on');
+    });
+  },
+
+  /* ---------- severity ---------- */
+  sevUpdate:function(noDraft){
+    var v=+document.getElementById('fSev').value;
+    var b=Core.sevBand(v);
+    document.getElementById('sevNum').textContent=v;
+    document.getElementById('sevLbl').textContent = v===0?'None':b.label;
+    var w=document.getElementById('sevWrap');
+    w.className='sev-wrap '+(v===0?'sev-0':(v<=3?'sev-mild':(v<=6?'sev-mod':'sev-sev')));
+    if(noDraft!==true) this.saveDraft();
+  },
+  proToggle:function(){
+    var on=document.getElementById('fPro').checked;
+    document.getElementById('proExtra').classList.toggle('hidden', !on);
+    this.saveDraft();
+  },
+
+  /* ---------- form <-> entry ---------- */
+  resetForm:function(){
+    this.editId=null;
+    document.getElementById('logFormTitle').textContent='Log Today';
+    document.getElementById('btnSave').textContent='Save entry';
+    document.getElementById('btnCancelEdit').hidden=true;
+    document.getElementById('fDate').value=Core.todayStr();
+    document.getElementById('fDate').max=Core.todayStr();
+    document.getElementById('fTime').value=Core.nowTime();
+    document.getElementById('fEnd').value=''; document.getElementById('fEnd').disabled=false;
+    document.getElementById('fOngoing').checked=false;
+    document.getElementById('fSev').value=5;
+    document.getElementById('fPro').checked=false;
+    document.getElementById('proExtra').classList.add('hidden');
+    document.getElementById('fProMin').value='';
+    document.getElementById('fWiped').checked=false;
+    document.getElementById('fHrs').value='';
+    document.getElementById('fNotes').value='';
+    document.querySelectorAll('#segRelief button').forEach(function(b){ b.classList.remove('on'); });
+    document.querySelector('#segRelief button[data-v=""]').classList.add('on');
+    document.querySelectorAll('.chip.on').forEach(function(c){ c.classList.remove('on'); });
+    this.sevUpdate(true);
+  },
+  formToEntry:function(){
+    var relief=''; var rb=document.querySelector('#segRelief button.on'); if(rb) relief=rb.getAttribute('data-v');
+    var sev=+document.getElementById('fSev').value;
+    return {
+      id:this.editId||Core.uuid(),
+      date:document.getElementById('fDate').value,
+      time:document.getElementById('fTime').value,
+      endTime:document.getElementById('fEnd').value,
+      durationMin:null,
+      severity:sev, type: sev===0?'none':'headache',
+      prostrating:document.getElementById('fPro').checked,
+      prostratingMin: document.getElementById('fProMin').value!=='' ? +document.getElementById('fProMin').value : null,
+      wipedOut:document.getElementById('fWiped').checked && document.getElementById('fPro').checked,
+      symptoms:this.chipValues('chipsSym'), triggers:this.chipValues('chipsTrg'), meds:this.chipValues('chipsMed'),
+      relief:relief, impact:this.chipValues('chipsImp'),
+      workHoursMissed: document.getElementById('fHrs').value!=='' ? +document.getElementById('fHrs').value : null,
+      notes:document.getElementById('fNotes').value.trim(),
+      ongoing:document.getElementById('fOngoing').checked,
+      created:new Date().toISOString(), modified:''
+    };
+  },
+  saveEntry:function(){
+    var e=this.formToEntry();
+    if(!e.date){ this.toast('Pick a date'); return; }
+    if(e.date>Core.todayStr()){ this.toast('Date cannot be in the future'); return; }
+    if(e.prostrating && !e.severity){ this.toast('Prostrating attack needs a severity above 0'); return; }
+    if(this.editId){
+      var idx=Store.data.entries.findIndex(function(x){ return x.id===UI.editId; });
+      if(idx>=0){ e.created=Store.data.entries[idx].created||e.created; e.modified=new Date().toISOString(); Store.data.entries[idx]=e; }
+      this.toast('Entry updated');
+    }else{
+      Store.data.entries.push(e);
+      this.toast(e.type==='none'?'Headache-free day logged':'Entry saved');
+    }
+    Store.save();
+    this.clearDraft();
+    this.resetForm();
+    this.renderOngoing();
+    document.getElementById('backupHint').classList.toggle('hidden', !this.backupDue());
+  },
+  logHeadacheFree:function(){
+    var d=Core.todayStr();
+    var dup=Store.data.entries.some(function(e){ return e.date===d && e.type==='none'; });
+    if(dup){ this.toast('Already logged headache-free today'); return; }
+    var hasHA=Store.data.entries.some(function(e){ return e.date===d && e.type!=='none'; });
+    if(hasHA && !confirm('You already logged a headache today. Log a headache-free entry anyway?')) return;
+    Store.data.entries.push({
+      id:Core.uuid(), date:d, time:'', endTime:'', durationMin:null, severity:0, type:'none',
+      prostrating:false, prostratingMin:null, wipedOut:false, symptoms:[], triggers:[], meds:[],
+      relief:'', impact:[], workHoursMissed:null, notes:'', ongoing:false,
+      created:new Date().toISOString(), modified:''
+    });
+    Store.save();
+    this.toast('Headache-free day logged ✓');
+  },
+  editEntry:function(id){
+    var e=Store.data.entries.find(function(x){ return x.id===id; });
+    if(!e) return;
+    this.resetForm();
+    this.editId=id;
+    document.getElementById('logFormTitle').textContent='Edit Entry — '+Core.fmtDate(e.date);
+    document.getElementById('btnSave').textContent='Save changes';
+    document.getElementById('btnCancelEdit').hidden=false;
+    document.getElementById('fDate').value=e.date;
+    document.getElementById('fTime').value=e.time||'';
+    document.getElementById('fEnd').value=e.endTime||'';
+    document.getElementById('fOngoing').checked=!!e.ongoing;
+    document.getElementById('fEnd').disabled=!!e.ongoing;
+    document.getElementById('fSev').value=e.severity||0;
+    document.getElementById('fPro').checked=!!e.prostrating;
+    document.getElementById('proExtra').classList.toggle('hidden', !e.prostrating);
+    document.getElementById('fProMin').value=e.prostratingMin!=null?e.prostratingMin:'';
+    document.getElementById('fWiped').checked=!!e.wipedOut;
+    document.getElementById('fHrs').value=e.workHoursMissed!=null?e.workHoursMissed:'';
+    document.getElementById('fNotes').value=e.notes||'';
+    this.chipSelect('chipsSym', e.symptoms||[]);
+    this.chipSelect('chipsTrg', e.triggers||[]);
+    this.chipSelect('chipsMed', e.meds||[]);
+    this.chipSelect('chipsImp', e.impact||[]);
+    document.querySelectorAll('#segRelief button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-v')===(e.relief||'')); });
+    this.sevUpdate(true);
+    this.tab('log');
+  },
+  cancelEdit:function(){ this.resetForm(); this.toast('Edit cancelled'); },
+  deleteEntry:function(id){
+    var e=Store.data.entries.find(function(x){ return x.id===id; });
+    if(!e) return;
+    if(!confirm('Delete the '+Core.fmtDate(e.date)+' entry? This cannot be undone.')) return;
+    Store.data.entries=Store.data.entries.filter(function(x){ return x.id!==id; });
+    Store.save(); this.renderHistory(); this.toast('Entry deleted');
+  },
+
+  /* ---------- ongoing ---------- */
+  renderOngoing:function(){
+    var og=Store.data.entries.filter(function(e){ return e.ongoing; }).sort(Core.cmpEntry)[0];
+    var el=document.getElementById('ongoingHint');
+    if(!og){ el.classList.add('hidden'); return; }
+    el.classList.remove('hidden');
+    document.getElementById('ongoingTxt').innerHTML='Headache started <strong>'+Core.fmtDate(og.date)+(og.time?' at '+Core.fmtTime(og.time):'')+'</strong> is still marked ongoing.';
+    this._ongoingId=og.id;
+  },
+  endOngoing:function(){
+    var id=this._ongoingId;
+    var e=Store.data.entries.find(function(x){ return x.id===id; });
+    if(!e) return;
+    e.ongoing=false;
+    if(e.date===Core.todayStr()){ e.endTime=Core.nowTime(); }
+    else{
+      e.endTime='';
+      e.durationMin=null;
+      e.notes=(e.notes?e.notes+' ':'')+'(Ended '+Core.fmtDate(Core.todayStr())+' '+Core.fmtTime(Core.nowTime())+' — multi-day)';
+    }
+    e.modified=new Date().toISOString();
+    Store.save(); this.renderOngoing(); this.toast('Attack marked ended');
+  },
+
+  /* ---------- draft autosave ---------- */
+  saveDraft:function(){
+    if(this.editId) return;
+    try{
+      var d=this.formToEntry(); d.id='';
+      sessionStorage.setItem('hl.draft', JSON.stringify(d));
+    }catch(e){}
+  },
+  restoreDraft:function(){
+    try{
+      var raw=sessionStorage.getItem('hl.draft');
+      if(!raw) return;
+      var d=JSON.parse(raw);
+      if(!d || d.date!==Core.todayStr()) return;
+      document.getElementById('fTime').value=d.time||'';
+      document.getElementById('fEnd').value=d.endTime||'';
+      document.getElementById('fOngoing').checked=!!d.ongoing;
+      document.getElementById('fEnd').disabled=!!d.ongoing;
+      document.getElementById('fSev').value=d.severity||0;
+      document.getElementById('fPro').checked=!!d.prostrating;
+      document.getElementById('proExtra').classList.toggle('hidden', !d.prostrating);
+      document.getElementById('fProMin').value=d.prostratingMin!=null?d.prostratingMin:'';
+      document.getElementById('fWiped').checked=!!d.wipedOut;
+      document.getElementById('fHrs').value=d.workHoursMissed!=null?d.workHoursMissed:'';
+      document.getElementById('fNotes').value=d.notes||'';
+      this.chipSelect('chipsSym', d.symptoms||[]); this.chipSelect('chipsTrg', d.triggers||[]);
+      this.chipSelect('chipsMed', d.meds||[]); this.chipSelect('chipsImp', d.impact||[]);
+      document.querySelectorAll('#segRelief button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-v')===(d.relief||'')); });
+      this.sevUpdate(true);
+    }catch(e){}
+  },
+  clearDraft:function(){ try{ sessionStorage.removeItem('hl.draft'); }catch(e){} },
+
+  /* ---------- history ---------- */
+  toggleFilter:function(k){
+    this.filters[k]=!this.filters[k];
+    var id={pro:'filtPro',sev:'filtSev',ha:'filtHa'}[k];
+    document.getElementById(id).classList.toggle('on', this.filters[k]);
+    this.renderHistory();
+  },
+  filteredEntries:function(){
+    var f=this.filters;
+    return Store.data.entries.filter(function(e){
+      if(f.pro && !e.prostrating) return false;
+      if(f.sev && (e.severity||0)<7) return false;
+      if(f.ha && e.type==='none') return false;
+      return true;
+    }).sort(Core.cmpEntry);
+  },
+  renderHistory:function(){
+    var list=document.getElementById('historyList');
+    var es=this.filteredEntries();
+    if(!es.length){
+      list.innerHTML='<div class="callout"><div class="callout-label">No entries</div>'+(Store.data.entries.length?'No entries match the current filters.':'Nothing logged yet. Start on the Log tab — today is a good day one.')+'</div>';
+      return;
+    }
+    var html='', curMk='';
+    var self=this;
+    es.forEach(function(e){
+      var mk=Core.monthKey(e.date);
+      if(mk!==curMk){
+        curMk=mk;
+        var ag=Core.aggregateMonth(Store.data.entries, mk);
+        html+='<div class="month-hdr">'+Core.monthLabel(mk)+'<span class="mh-meta">'+ag.headaches+' headache'+(ag.headaches===1?'':'s')+' · '+ag.prostrating+' prostrating</span></div>';
+      }
+      html+=self.entryCard(e);
+    });
+    list.innerHTML=html;
+  },
+  entryCard:function(e){
+    var b=Core.sevBand(e.severity, e.type);
+    var badges='';
+    if(e.ongoing) badges+='<span class="badge badge-warn">Ongoing</span>';
+    if(e.prostrating) badges+='<span class="badge badge-crit">Prostrating</span>';
+    if(e.wipedOut) badges+='<span class="badge badge-warn">Out all day</span>';
+    if(e.type==='none') badges+='<span class="badge badge-ok">HA-free</span>';
+    if(e.imported) badges+='<span class="badge badge-note">Imported</span>';
+    var dur=e.durationMin!=null?e.durationMin:Core.calcDuration(e.time,e.endTime);
+    var meta=[];
+    if(e.time) meta.push(Core.fmtTime(e.time)+(e.endTime?'–'+Core.fmtTime(e.endTime):''));
+    if(dur!=null) meta.push(Core.fmtDur(dur));
+    var d='';
+    var dl=function(t,v){ if(v) d+='<div class="dl"><span class="dt">'+t+'</span> '+v+'</div>'; };
+    var esc=function(t){ return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); };
+    dl('Symptoms',esc((e.symptoms||[]).join(', ')));
+    dl('Triggers',esc((e.triggers||[]).join(', ')));
+    dl('Meds',esc((e.meds||[]).join(', '))+(e.relief?' — relief: '+esc(e.relief):''));
+    dl('Impact',esc((e.impact||[]).join(', '))+(e.workHoursMissed?' · '+e.workHoursMissed+' work hrs missed':''));
+    if(e.prostrating && e.prostratingMin) dl('Down for', Core.fmtDur(e.prostratingMin));
+    dl('Notes', esc(e.notes));
+    d+='<div class="btn-row" style="margin-top:8px;">'
+      +'<button class="btn btn-sm" onclick="event.stopPropagation();UI.editEntry(\''+e.id+'\')">Edit</button>'
+      +'<button class="btn btn-sm btn-danger" onclick="event.stopPropagation();UI.deleteEntry(\''+e.id+'\')">Delete</button></div>';
+    return '<div class="entry e-'+b.cls+'" onclick="this.classList.toggle(\'open\')">'
+      +'<div class="entry-top"><div class="entry-date">'+Core.fmtDate(e.date)+'</div>'
+      +'<div class="entry-sev">'+(e.type==='none'?'&#10003;':e.severity+'<span style="font-size:12px;color:var(--muted);">/10</span>')+'</div></div>'
+      +'<div class="entry-meta">'+badges+(meta.length?' '+meta.join(' · '):'')+(e.type!=='none'?' · '+b.label:'')+'</div>'
+      +'<div class="entry-detail">'+d+'</div></div>';
+  },
+
+  /* ---------- calendar ---------- */
+  calMove:function(dir){
+    var p=this.calCursor.split('-'), y=+p[0], m=+p[1]+dir;
+    if(m===0){ m=12; y--; } if(m===13){ m=1; y++; }
+    this.calCursor=y+'-'+Core.pad2(m);
+    this.renderCal();
+  },
+  renderCal:function(){
+    var mk=this.calCursor;
+    document.getElementById('calMonth').textContent=Core.monthLabel(mk);
+    document.getElementById('calNext').disabled = mk>=Core.monthKey(Core.todayStr());
+    var grid=document.getElementById('calGrid');
+    var dows=['S','M','T','W','T','F','S'];
+    var html=dows.map(function(d){ return '<div class="cal-dow">'+d+'</div>'; }).join('');
+    var p=mk.split('-'), y=+p[0], m=+p[1];
+    var first=new Date(y, m-1, 1).getDay();
+    var dim=Core.daysInMonth(mk);
+    var today=Core.todayStr();
+    var byDay={};
+    Store.data.entries.forEach(function(e){
+      if(Core.monthKey(e.date)!==mk) return;
+      var d=+e.date.split('-')[2];
+      if(!byDay[d]) byDay[d]={max:-1, pro:false, none:false};
+      if(e.type==='none'){ byDay[d].none=true; if(byDay[d].max<0) byDay[d].max=0; }
+      else{ byDay[d].max=Math.max(byDay[d].max, e.severity||0); }
+      if(e.prostrating) byDay[d].pro=true;
+    });
+    for(var i=0;i<first;i++) html+='<div class="cal-day blank"></div>';
+    for(var d=1;d<=dim;d++){
+      var ds=mk+'-'+Core.pad2(d);
+      var info=byDay[d];
+      var cls='cal-day';
+      if(ds===today) cls+=' today';
+      if(ds>today) cls+=' future';
+      var inner='<div class="cd-num">'+d+'</div>';
+      if(info){
+        var mx=info.max;
+        if(mx<=0) cls+=(info.none && mx<=0)?' d-none':' d-mild';
+        else if(mx<=3) cls+=' d-mild';
+        else if(mx<=6) cls+=' d-mod';
+        else cls+=' d-sev';
+        inner+='<div class="cd-sev">'+((info.none&&info.max<=0)?'&#10003;':info.max)+'</div>';
+        if(info.pro) inner+='<span class="cd-dot"></span>';
+      }
+      var click = ds<=today ? ' onclick="UI.calDay(\''+ds+'\')"' : '';
+      html+='<div class="'+cls+'"'+click+'>'+inner+'</div>';
+    }
+    grid.innerHTML=html;
+    var ag=Core.aggregateMonth(Store.data.entries, mk);
+    var isCur = mk===Core.monthKey(today);
+    var denom = isCur ? +today.split('-')[2] : ag.daysInMonth;
+    var pct = denom? Math.round(ag.loggedDays/denom*100) : 0;
+    document.getElementById('calCoverage').innerHTML='<div class="callout-label">'+Core.monthLabel(mk)+' Coverage</div>'
+      +'<strong>'+ag.loggedDays+' of '+denom+'</strong> days logged ('+pct+'%) · '+ag.headaches+' headache'+(ag.headaches===1?'':'s')+' · <strong>'+ag.prostrating+'</strong> prostrating attack'+(ag.prostrating===1?'':'s')
+      +(pct<100?'<br><span class="muted">Aim for every day — even quick headache-free taps fill the gaps.</span>':' — <strong>complete month ✓</strong>');
+  },
+  calDay:function(ds){
+    var es=Store.data.entries.filter(function(e){ return e.date===ds; }).sort(Core.cmpEntry);
+    var self=this;
+    if(!es.length){
+      if(confirm(Core.fmtDateLong(ds)+' has no entry. Add one for that date?')){
+        this.resetForm();
+        document.getElementById('fDate').value=ds;
+        document.getElementById('fTime').value='';
+        this.tab('log');
+      }
+      return;
+    }
+    var html='<h3>'+Core.fmtDateLong(ds)+'</h3>'+es.map(function(e){ return self.entryCard(e); }).join('')
+      +'<button class="btn btn-quiet" style="width:100%;margin-top:6px;" onclick="UI.closeModal()">Close</button>';
+    this.openModal(html);
+  },
+
+  /* ---------- stats ---------- */
+  renderStats:function(){
+    var body=document.getElementById('statsBody');
+    var entries=Store.data.entries;
+    if(!entries.length){ body.innerHTML='<div class="callout"><div class="callout-label">No data yet</div>Statistics appear after your first logged entries.</div>'; return; }
+    var mks=Core.monthKeysBetween(entries);
+    var cur=Core.monthKey(Core.todayStr());
+    if(mks.indexOf(cur)<0) mks.unshift(cur);
+    var agCur=Core.aggregateMonth(entries, cur);
+    var html='<div class="count-row">'
+      +'<div class="count-card blue"><div class="count-num">'+agCur.headaches+'</div><div class="count-lbl">Headaches<br>this month</div></div>'
+      +'<div class="count-card red"><div class="count-num">'+agCur.prostrating+'</div><div class="count-lbl">Prostrating<br>this month</div></div>'
+      +'<div class="count-card amber"><div class="count-num">'+(agCur.headaches?agCur.avgSev:'—')+'</div><div class="count-lbl">Avg severity<br>this month</div></div>'
+      +'<div class="count-card green"><div class="count-num">'+agCur.loggedDays+'</div><div class="count-lbl">Days logged<br>this month</div></div></div>';
+    /* 6-month chart */
+    var last6=[], y=+cur.split('-')[0], m=+cur.split('-')[1];
+    for(var i=0;i<6;i++){
+      last6.unshift(y+'-'+Core.pad2(m));
+      m--; if(m===0){ m=12; y--; }
+    }
+    var ags=last6.map(function(mk){ return Core.aggregateMonth(entries, mk); });
+    var maxH=Math.max.apply(null, ags.map(function(a){ return a.headaches; }).concat([1]));
+    html+='<div class="sec-eyebrow">Last 6 Months</div><div class="card"><div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--mid);margin-bottom:2px;">Headaches <span style="color:var(--gold);">&#9632;</span> &nbsp;Prostrating <span style="color:var(--red);">&#9632;</span></div><div class="bars">';
+    ags.forEach(function(a){
+      var hH=Math.round(a.headaches/maxH*72), hP=Math.round(a.prostrating/maxH*72);
+      html+='<div class="bar-col"><div class="bar-val">'+a.headaches+(a.prostrating?'<span style="color:var(--red);">/'+a.prostrating+'</span>':'')+'</div>'
+        +'<div style="display:flex; gap:2px; align-items:flex-end; width:100%; justify-content:center;">'
+        +'<div class="bar" style="height:'+Math.max(hH,2)+'px; max-width:20px;"></div>'
+        +'<div class="bar b-red" style="height:'+Math.max(hP,2)+'px; max-width:20px;"></div></div>'
+        +'<div class="bar-lbl">'+Core.monthLabel(a.mk).slice(0,3)+'</div></div>';
+    });
+    html+='</div></div>';
+    /* monthly table */
+    html+='<div class="sec-eyebrow">By Month</div><table class="stats"><thead><tr><th>Month</th><th>HAs</th><th>Prostr.</th><th>Avg/Max</th><th>Wk hrs</th><th>Logged</th></tr></thead><tbody>';
+    mks.forEach(function(mk){
+      var a=Core.aggregateMonth(entries, mk);
+      html+='<tr><td><strong>'+Core.monthLabel(mk)+'</strong>'+(a.topTriggers.length?'<br><span style="font-size:11px;color:var(--muted);">'+a.topTriggers.join(', ')+'</span>':'')+'</td>'
+        +'<td>'+a.headaches+'</td><td>'+a.prostrating+(a.wipedOut?' <span style="font-size:10px;color:var(--red);">('+a.wipedOut+' all-day)</span>':'')+'</td>'
+        +'<td>'+(a.headaches?a.avgSev+' / '+a.maxSev:'—')+'</td><td>'+(a.hoursMissed||'—')+'</td>'
+        +'<td>'+a.loggedDays+'/'+a.daysInMonth+'</td></tr>';
+    });
+    html+='</tbody></table><p class="muted">Counts are factual tallies of what you logged. Export or print the full record from History or Settings.</p>';
+    body.innerHTML=html;
+  },
+
+  /* ---------- export / import ---------- */
+  download:function(filename, blob){
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  },
+  stamp:function(){ return Core.todayStr(); },
+  exportJSON:function(){
+    var out={app:'Headache Log', version:2, exported:new Date().toISOString(), settings:{name:Store.data.settings.name, idLine:Store.data.settings.idLine}, entries:Store.data.entries};
+    this.download('Headache_Log_Backup_'+this.stamp()+'.json', new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));
+    Store.data.settings.lastBackup=new Date().toISOString(); Store.save();
+    document.getElementById('backupHint').classList.add('hidden');
+    this.toast('Backup exported — save it to Files/OneDrive');
+  },
+  exportXLSX:function(){
+    var self=this;
+    var rows=Core.buildRows(Store.data.entries);
+    if(!Store.data.entries.length){ this.toast('Nothing to export yet'); return; }
+    this.withSheetJS(function(XLSX){
+      var wb=XLSX.utils.book_new();
+      var ws=XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols']=Core.XCOLS.map(function(c,i){ return {wch: i===14?40:(i===0?11:14)}; });
+      XLSX.utils.book_append_sheet(wb, ws, 'Headache Log');
+      var mks=Core.monthKeysBetween(Store.data.entries);
+      var sm=[['Month','Headaches','Headache Days','Prostrating Attacks','Out Rest of Day','Avg Severity','Max Severity','Work Hours Missed','Days Logged','Days in Month']];
+      mks.forEach(function(mk){
+        var a=Core.aggregateMonth(Store.data.entries, mk);
+        sm.push([Core.monthLabel(mk), a.headaches, a.haDays, a.prostrating, a.wipedOut, a.avgSev, a.maxSev, a.hoursMissed, a.loggedDays, a.daysInMonth]);
+      });
+      var ws2=XLSX.utils.aoa_to_sheet(sm);
+      ws2['!cols']=sm[0].map(function(){ return {wch:16}; });
+      XLSX.utils.book_append_sheet(wb, ws2, 'Monthly Summary');
+      XLSX.writeFile(wb, 'Headache_Log_'+self.stamp()+'.xlsx');
+      self.toast('Excel file exported');
+    }, function(){
+      self.download('Headache_Log_'+self.stamp()+'.csv', new Blob(['﻿'+Core.toCSV(rows)],{type:'text/csv'}));
+      self.toast('Offline — exported CSV instead (same data)');
+    });
+  },
+  withSheetJS:function(ok, fail){
+    if(window.XLSX) return ok(window.XLSX);
+    var s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload=function(){ ok(window.XLSX); };
+    s.onerror=function(){ fail(); };
+    document.head.appendChild(s);
+  },
+  importFile:function(input){
+    var f=input.files && input.files[0];
+    input.value='';
+    if(!f) return;
+    var self=this, name=f.name.toLowerCase();
+    if(name.indexOf('.json')>=0){
+      var r=new FileReader();
+      r.onload=function(){
+        try{
+          var obj=JSON.parse(r.result);
+          var clean=Core.validateBackup(obj);
+          if(!clean || !clean.length){ self.toast('No valid entries found in that file'); return; }
+          self.previewImport(clean, 'JSON backup');
+        }catch(e){ self.toast('Could not read that JSON file'); }
+      };
+      r.readAsText(f);
+    } else if(name.indexOf('.csv')>=0){
+      var r2=new FileReader();
+      r2.onload=function(){
+        var rows=Core.parseCSV(r2.result);
+        self.rowsImport(rows, 'CSV');
+      };
+      r2.readAsText(f);
+    } else {
+      this.withSheetJS(function(XLSX){
+        var r3=new FileReader();
+        r3.onload=function(){
+          try{
+            var wb=XLSX.read(new Uint8Array(r3.result), {type:'array'});
+            var ws=wb.Sheets[wb.SheetNames[0]];
+            var rows=XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:''});
+            rows=rows.filter(function(r){ return r.some(function(c){ return String(c).trim()!==''; }); });
+            self.rowsImport(rows, 'Excel');
+          }catch(e){ self.toast('Could not read that Excel file'); }
+        };
+        r3.readAsArrayBuffer(f);
+      }, function(){ self.toast('Excel import needs internet once — or use a JSON/CSV file'); });
+    }
+  },
+  rowsImport:function(rows, kind){
+    if(!rows || rows.length<2){ this.toast('No data rows found'); return; }
+    var mapping=Core.mapHeaders(rows[0]);
+    if(mapping.map.date==null){ this.toast('Could not find a Date column'); return; }
+    var res=Core.rowsToEntries(rows, mapping, true);
+    if(!res.entries.length){ this.toast('No usable entries found'); return; }
+    this.previewImport(res.entries, kind, mapping.unmapped, res.skipped);
+  },
+  previewImport:function(incoming, kind, unmapped, skippedRows){
+    var test=Core.mergeEntries(Store.data.entries, incoming);
+    var dates=incoming.map(function(e){ return e.date; }).sort();
+    var html='<h3>Import preview — '+kind+'</h3>'
+      +'<div class="callout"><div class="callout-label">Found</div><strong>'+incoming.length+'</strong> entries from <strong>'+Core.fmtDate(dates[0])+'</strong> to <strong>'+Core.fmtDate(dates[dates.length-1])+'</strong>.'
+      +(skippedRows?'<br>'+skippedRows+' row(s) skipped (no readable date).':'')
+      +(unmapped&&unmapped.length?'<br>Unrecognized columns folded into notes: '+unmapped.join(', '):'')
+      +'</div>'
+      +'<div class="callout amber"><div class="callout-label">Merge result</div><strong>'+test.added+'</strong> new entries will be added; <strong>'+test.skipped+'</strong> duplicates skipped. Existing entries are never changed.</div>'
+      +'<div class="btn-row"><button class="btn btn-gold" onclick="UI.commitImport()">Add '+test.added+' entries</button>'
+      +'<button class="btn btn-quiet" onclick="UI.closeModal()">Cancel</button></div>';
+    this._pendingImport=incoming;
+    this.openModal(html);
+  },
+  commitImport:function(){
+    var res=Core.mergeEntries(Store.data.entries, this._pendingImport||[]);
+    Store.data.entries=res.merged;
+    Store.save();
+    this._pendingImport=null;
+    this.closeModal();
+    this.toast(res.added+' entries imported ✓');
+    this.renderHistory(); this.updateStorageInfo();
+  },
+
+  /* ---------- print ---------- */
+  printReport:function(){
+    var es=Store.data.entries.slice().sort(Core.cmpEntry);
+    if(!es.length){ this.toast('Nothing to print yet'); return; }
+    var s=Store.data.settings;
+    var dates=es.map(function(e){ return e.date; }).sort();
+    var mks=Core.monthKeysBetween(es);
+    var esc=function(t){ return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); };
+    var html='<div class="p-hdr"><div class="p-eyebrow">Personal Medical Record · Contemporaneous Symptom Log</div>'
+      +'<div class="p-title">Headache &amp; Prostrating Attack <em>Log</em></div>'
+      +'<div class="p-meta">'+(s.name?esc(s.name)+' · ':'')+(s.idLine?esc(s.idLine)+' · ':'')+'Covering '+Core.fmtDateLong(dates[0])+' — '+Core.fmtDateLong(dates[dates.length-1])+' · Printed '+Core.fmtDateLong(Core.todayStr())+' · '+es.length+' entries</div></div>';
+    html+='<div class="p-sec">Monthly Summary</div><table><thead><tr><th>Month</th><th>Headaches</th><th>Headache Days</th><th>Prostrating</th><th>Out Rest of Day</th><th>Avg Sev</th><th>Max Sev</th><th>Work Hrs Missed</th><th>Days Logged</th></tr></thead><tbody>';
+    mks.forEach(function(mk){
+      var a=Core.aggregateMonth(es, mk);
+      html+='<tr><td><strong>'+Core.monthLabel(mk)+'</strong></td><td>'+a.headaches+'</td><td>'+a.haDays+'</td><td>'+a.prostrating+'</td><td>'+a.wipedOut+'</td><td>'+(a.headaches?a.avgSev:'—')+'</td><td>'+(a.headaches?a.maxSev:'—')+'</td><td>'+(a.hoursMissed||'—')+'</td><td>'+a.loggedDays+' / '+a.daysInMonth+'</td></tr>';
+    });
+    html+='</tbody></table>';
+    html+='<div class="p-sec">Complete Log (chronological)</div><table><thead><tr><th style="width:62px;">Date</th><th>Time</th><th style="width:30px;">Sev</th><th style="width:58px;">Prostrating</th><th>Symptoms / Triggers</th><th>Meds · Relief</th><th>Impact</th><th>Notes</th></tr></thead><tbody>';
+    es.slice().reverse().forEach(function(e){
+      var dur=e.durationMin!=null?e.durationMin:Core.calcDuration(e.time,e.endTime);
+      html+='<tr><td><strong>'+Core.fmtDate(e.date)+'</strong></td>'
+        +'<td>'+(e.time?Core.fmtTime(e.time):'')+(e.endTime?'–'+Core.fmtTime(e.endTime):'')+(dur!=null?'<br>('+Core.fmtDur(dur)+')':'')+(e.ongoing?' ongoing':'')+'</td>'
+        +'<td>'+(e.type==='none'?'0':e.severity)+'</td>'
+        +'<td>'+(e.prostrating?'YES'+(e.prostratingMin?'<br>'+Core.fmtDur(e.prostratingMin)+' down':'')+(e.wipedOut?'<br>out rest of day':''):'—')+'</td>'
+        +'<td>'+esc((e.symptoms||[]).join(', '))+((e.triggers||[]).length?'<br><em>Trg: '+esc(e.triggers.join(', '))+'</em>':'')+'</td>'
+        +'<td>'+esc((e.meds||[]).join(', '))+(e.relief?'<br>'+esc(e.relief)+' relief':'')+'</td>'
+        +'<td>'+esc((e.impact||[]).join(', '))+(e.workHoursMissed?'<br>'+e.workHoursMissed+' wk hrs':'')+'</td>'
+        +'<td>'+(e.type==='none'?'<em>Headache-free day logged</em>':esc(e.notes))+'</td></tr>';
+    });
+    html+='</tbody></table>';
+    html+='<div class="p-cert">I certify that the entries above were recorded contemporaneously by me and are true and accurate to the best of my knowledge.</div>'
+      +'<div class="p-sigline"><div>Signature</div><div>Date</div></div>'
+      +'<div class="p-foot"><div>Generated by personal Headache Log app · Entries recorded on the dates shown · Confidential medical information</div><div>'+esc(s.name||'')+(s.idLine?' · '+esc(s.idLine):'')+'</div></div>';
+    document.getElementById('printArea').innerHTML=html;
+    setTimeout(function(){ window.print(); }, 60);
+  },
+
+  /* ---------- settings ---------- */
+  saveSettings:function(){
+    Store.data.settings.name=document.getElementById('setName').value.trim();
+    Store.data.settings.idLine=document.getElementById('setId').value.trim();
+    Store.save(); this.toast('Saved');
+  },
+  backupDue:function(){
+    if(Store.data.entries.length<5) return false;
+    var last=Store.data.settings.lastBackup ? new Date(Store.data.settings.lastBackup) : null;
+    return !last || (Date.now()-last.getTime())>7*86400000;
+  },
+  updateStorageInfo:function(){
+    var n=Store.data.entries.length;
+    document.getElementById('entryCount').textContent = n+' entr'+(n===1?'y':'ies')+' stored';
+    var el=document.getElementById('storageInfo');
+    var base=n+' entries · ';
+    if(navigator.storage && navigator.storage.estimate){
+      navigator.storage.estimate().then(function(est){
+        var used=est.usage?Math.round(est.usage/1024):0;
+        el.textContent=base+used+' KB used';
+        if(navigator.storage.persisted) navigator.storage.persisted().then(function(p){ el.textContent=base+used+' KB · '+(p?'persistent ✓':'standard'); });
+      }).catch(function(){ el.textContent=base+'OK'; });
+    } else el.textContent=base+'OK';
+  },
+  clearAll:function(){
+    var v=prompt('This permanently deletes ALL '+Store.data.entries.length+' entries on this device.\n\nType DELETE to confirm:');
+    if(v!=='DELETE'){ this.toast('Cancelled'); return; }
+    Store.data.entries=[];
+    Store.save();
+    this.renderHistory(); this.updateStorageInfo(); this.renderOngoing();
+    this.toast('All entries deleted');
+  },
+  dismissInstall:function(){
+    Store.data.settings.installDismissed=true; Store.save();
+    document.getElementById('installHint').classList.add('hidden');
+  },
+
+  /* ---------- misc ---------- */
+  toast:function(msg){
+    var t=document.getElementById('toast');
+    t.textContent=msg; t.classList.add('show');
+    clearTimeout(this._tt);
+    this._tt=setTimeout(function(){ t.classList.remove('show'); }, 2400);
+  },
+  openModal:function(html){
+    document.getElementById('modalBox').innerHTML=html;
+    document.getElementById('modalBg').classList.add('show');
+  },
+  closeModal:function(){ document.getElementById('modalBg').classList.remove('show'); }
+};
+
+document.getElementById('modalBg').addEventListener('click', function(e){ if(e.target===this) UI.closeModal(); });
+if(document.readyState!=='loading'){ UI.init(); }
+else{ document.addEventListener('DOMContentLoaded', function(){ UI.init(); }); }
+</script>
+</body>
+</html>
+    
