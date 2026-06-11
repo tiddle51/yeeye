@@ -60,6 +60,7 @@ input[type=date],input[type=time],input[type=number],input[type=text],textarea,s
   background:var(--bg); border:1px solid var(--rule); border-radius:6px; padding:10px 12px;
 }
 textarea{min-height:72px; resize:vertical;}
+input[type=date],input[type=time]{display:block; min-width:0; min-height:48px; -webkit-appearance:none; appearance:none; text-align:left;}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--gold); outline-offset:0; border-color:var(--gold);}
 .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
 .muted{color:var(--muted); font-size:13px;}
@@ -299,10 +300,10 @@ table.stats tr:nth-child(even) td{background:var(--cream);}
   </div>
 
   <div class="card">
-    <div class="row2">
-      <div><label class="fld">Date</label><input type="date" id="fDate"></div>
-      <div><label class="fld">Start time</label><input type="time" id="fTime"></div>
-    </div>
+    <label class="fld">Date</label>
+    <input type="date" id="fDate">
+    <label class="fld">Start time</label>
+    <input type="time" id="fTime">
     <label class="fld">End time</label>
     <input type="time" id="fEnd">
     <div class="tog-row" style="margin-top:12px;">
