@@ -303,11 +303,14 @@ table.stats tr:nth-child(even) td{background:var(--cream);}
       <div><label class="fld">Date</label><input type="date" id="fDate"></div>
       <div><label class="fld">Start time</label><input type="time" id="fTime"></div>
     </div>
-    <div class="row2">
-      <div><label class="fld">End time</label><input type="time" id="fEnd"></div>
-      <div style="display:flex; align-items:flex-end; padding-bottom:4px;">
-        <label style="display:flex; align-items:center; gap:8px; font-size:14px;"><input type="checkbox" id="fOngoing" style="width:22px;height:22px;"> Still ongoing</label>
+    <label class="fld">End time</label>
+    <input type="time" id="fEnd">
+    <div class="tog-row" style="margin-top:12px;">
+      <div>
+        <div class="tog-label">Still ongoing</div>
+        <div class="tog-sub">No end time yet — end it later from the Log tab banner</div>
       </div>
+      <label class="switch gold"><input type="checkbox" id="fOngoing"><span class="slider"></span></label>
     </div>
 
     <label class="fld">Pain severity</label>
@@ -444,10 +447,11 @@ table.stats tr:nth-child(even) td{background:var(--cream);}
   </div>
 
   <div class="card">
-    <label class="fld" style="margin-top:0;">Name on printed reports</label>
-    <input type="text" id="setName" onchange="UI.saveSettings()">
+    <label class="fld" style="margin-top:0;">Name on printed reports (optional)</label>
+    <input type="text" id="setName" placeholder="Left blank = nothing identifying stored" onchange="UI.saveSettings()">
     <label class="fld">ID line on printed reports (optional)</label>
-    <input type="text" id="setId" placeholder="e.g. VA File #..." onchange="UI.saveSettings()">
+    <input type="text" id="setId" placeholder="e.g. a file number" onchange="UI.saveSettings()">
+    <p class="muted" style="margin:8px 0 0;">Both fields are optional and stored only on this device. They appear solely on printed/PDF reports — you can also just sign the printout by hand.</p>
   </div>
 
   <div class="card">
@@ -766,8 +770,8 @@ var Store = {
     return {
       version:2,
       settings:{
-        name:'Jason Ryan Tiedel', idLine:'VA File #321849083',
-        lastBackup:'', installDismissed:false,
+        name:'', idLine:'',
+        lastBackup:'', installDismissed:false, privacyCleared:true,
         customSymptoms:[], customTriggers:[], customMeds:[], customImpact:[]
       },
       entries:[]
@@ -780,6 +784,16 @@ var Store = {
     }catch(e){}
     if(!this.data || !Array.isArray(this.data.entries)) this.data=this.defaults();
     if(!this.data.settings) this.data.settings=this.defaults().settings;
+    /* one-time privacy migration: builds before 2026-06-11b prefilled identity
+       fields; wipe them once so reports start anonymous unless re-entered */
+    try{
+      var st=this.data.settings;
+      if(!st.privacyCleared){
+        st.name=''; st.idLine='';
+        st.privacyCleared=true;
+        this.save();
+      }
+    }catch(e){}
     /* migrate from v1 (old Windows app) if present */
     try{
       if(!this.data.entries.length){
